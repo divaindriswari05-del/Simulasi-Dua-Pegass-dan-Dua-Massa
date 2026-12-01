@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MotionLab — Sistem Pegas 2 DOF</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#17233b;--muted:#64748b;--accent:#5b61e6;--accent2:#12a89a;--line:#dce4f0;--shadow:0 12px 32px rgba(23,35,59,.08)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}header{padding:30px max(22px,calc((100vw - 1150px)/2));background:linear-gradient(120deg,#17233b,#354d84 65%,#5b61e6);color:white}header h1{margin:0;font-size:clamp(24px,4vw,36px)}header p{margin:8px 0 0;color:#e1e9ff}.wrap{max-width:1150px;margin:22px auto;padding:0 18px}.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}h2{font-size:18px;margin:0 0 15px}h3{font-size:15px;margin:18px 0 8px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.field input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c5c8ff;border-color:var(--accent)}.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:white}button{border:0;background:var(--accent);color:white;border-radius:10px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#e8edff;color:#3845a9}button.green{background:var(--accent2)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.note{font-size:12px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.metric{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fafbff}.metric small{display:block;color:var(--muted)}.metric strong{font-size:20px}.visuals{display:grid;grid-template-columns:1fr 1fr;gap:14px}.viz{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fbfcff}.viz h3{padding:10px 14px;margin:0;border-bottom:1px solid var(--line)}canvas{display:block;width:100%;height:300px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#e8edff;color:#3545a6}.tab.active{background:var(--accent);color:white}.hidden{display:none}.tablewrap{overflow:auto;max-height:300px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#f6f8ff}.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}.tag{display:inline-block;background:#e9f8f5;color:#087f70;border-radius:30px;padding:3px 8px;font-size:11px;font-weight:700}.wide{margin-top:18px}.examples{display:flex;flex-wrap:wrap;gap:8px}.examples button{font-size:13px}.playbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 12px 12px}.time-readout{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}@media(max-width:850px){.grid{grid-template-columns:1fr}.visuals{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><header><h1>MotionLab <span style="font-weight:300">| Sistem Pegas 2 DOF</span></h1><p>Eksplorasi numerik gerak dua massa yang saling terhubung — ubah parameter dan amati respons sistem.</p></header>
+
+<div class="wrap">
+<section class="panel" style="margin-bottom:18px">
+  <h2>Contoh Siap Pakai</h2>
+  <p class="note">Pilih salah satu contoh. Parameter, animasi massa, grafik, dan penjelasan pengamatan akan diperbarui sesuai kasus.</p>
+  <div class="examples">
+    <button class="secondary" onclick="loadExample('mode1')">Soal 39(c): ragam 1 murni</button>
+    <button class="secondary" onclick="loadExample('mode2')">Soal 39(d): ragam 2 murni</button>
+    <button class="secondary" onclick="loadExample('equal')">Dua pegas sama</button>
+    <button class="secondary" onclick="loadExample('top')">Pegas atas kaku</button>
+    <button class="secondary" onclick="loadExample('middle')">Pegas tengah kaku</button>
+    <button class="secondary" onclick="loadExample('near')">Gaya luar dekat resonansi</button>
+    <button class="secondary" onclick="loadExample('resonance')">Resonansi</button>
+  </div>
+  <p id="exampleNote" class="note">Contoh aktif: parameter awal laporan. Pilih contoh di atas untuk melihat karakteristik gerak tertentu.</p>
+</section>
+<div class="grid"><section class="panel"><h2>Parameter Sistem</h2><div class="inputs">
+<div class="field"><label>Massa m₁ (kg)</label><input id="m1" type="number" step="0.1" value="1"></div><div class="field"><label>Massa m₂ (kg)</label><input id="m2" type="number" step="0.1" value="1"></div><div class="field"><label>Pegas k₁ (N/m)</label><input id="k1" type="number" step="0.1" value="3"></div><div class="field"><label>Pegas k₂ (N/m)</label><input id="k2" type="number" step="0.1" value="2"></div>
+<div class="field"><label>u₁(0) (m)</label><input id="u10" type="number" step="0.01" value="0.1"></div><div class="field"><label>u₂(0) (m)</label><input id="u20" type="number" step="0.01" value="0"></div><div class="field"><label>v₁(0) (m/s)</label><input id="v10" type="number" step="0.01" value="0"></div><div class="field"><label>v₂(0) (m/s)</label><input id="v20" type="number" step="0.01" value="0"></div>
+<div class="field"><label>Gaya F₁ (N)</label><input id="F1" type="number" step="0.1" value="0"></div><div class="field"><label>Gaya F₂ (N)</label><input id="F2" type="number" step="0.1" value="0"></div><div class="field"><label>Ω (rad/s)</label><input id="Omega" type="number" step="0.1" value="1"></div><div class="field"><label>Durasi (s)</label><input id="duration" type="number" step="0.5" value="12"></div></div><div class="actions"><button onclick="calculate()">Hitung & Simulasikan</button><button class="secondary" onclick="defaults()">Reset</button></div><p class="note">Simulasi memakai metode Runge–Kutta orde 4 (RK4), dengan langkah waktu 0,01 s.</p></section>
+<section class="panel"><h2>Ringkasan Dinamika <span class="tag">RK4</span></h2><div class="metrics"><div class="metric"><small>ω₁ (rad/s)</small><strong id="w1">—</strong></div><div class="metric"><small>ω₂ (rad/s)</small><strong id="w2">—</strong></div><div class="metric"><small>T₁ (s)</small><strong id="T1">—</strong></div><div class="metric"><small>T₂ (s)</small><strong id="T2">—</strong></div></div><div class="visuals"><div class="viz"><h3>Gerak Massa</h3><canvas id="motion"></canvas><div class="playbar"><button class="green" onclick="toggleAnim()" id="animBtn">Jeda</button><button class="secondary" onclick="restartAnim()">Ulang</button><label class="note">Kecepatan <select id="speed" onchange="speed=Number(this.value)"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><span id="timeReadout" class="time-readout">t = 0,00 s</span></div></div><div class="viz"><h3>Grafik Simpangan u(t) — penunjuk waktu mengikuti animasi</h3><canvas id="plot"></canvas></div></div><p id="interpret" class="note"></p></section></div>
+<section class="panel wide"><div class="tabs"><button class="tab active" onclick="showTab('table',this)">Tabel Simulasi</button><button class="tab" onclick="showTab('sweep',this)">Eksplorasi k₂</button><button class="tab" onclick="showTab('massSweep',this)">Eksplorasi Massa</button><button class="tab" onclick="showTab('formula',this)">Model Matematis</button></div><div id="table"><h2>Data Respons Sistem</h2><div class="actions"><button class="secondary" onclick="downloadCSV()">Unduh CSV</button></div><div class="tablewrap"><table id="dataTable"><thead><tr><th>t (s)</th><th>u₁ (m)</th><th>u₂ (m)</th><th>v₁ (m/s)</th><th>v₂ (m/s)</th></tr></thead><tbody></tbody></table></div></div><div id="sweep" class="hidden"><h2>Pengaruh konstanta pegas k₂</h2><p class="note">Massa dan k₁ tetap; k₂ divariasikan untuk melihat perubahan frekuensi alami.</p><div class="inputs" style="max-width:400px"><div class="field"><label>k₂ awal</label><input id="sStart" type="number" value="1" step="0.1"></div><div class="field"><label>k₂ akhir</label><input id="sEnd" type="number" value="8" step="0.1"></div><div class="field"><label>Jumlah titik</label><input id="sN" type="number" value="8" min="2"></div></div><div class="actions"><button onclick="sweep()">Jalankan Eksplorasi</button></div><div class="tablewrap"><table id="sweepTable"><thead><tr><th>k₂</th><th>ω₁</th><th>ω₂</th><th>T₁</th><th>T₂</th></tr></thead><tbody></tbody></table></div></div><div id="massSweep" class="hidden"><h2>Pengaruh Perubahan Massa</h2>
+<p class="note">Pilih massa yang akan divariasikan. Parameter lainnya tetap mengikuti nilai pada panel Parameter Sistem.</p>
+<div class="inputs" style="max-width:620px">
+<div class="field"><label>Massa yang divariasikan</label><select id="massChoice"><option value="m1">Massa m₁</option><option value="m2">Massa m₂</option></select></div>
+<div class="field"><label>Nilai massa awal (kg)</label><input id="massStart" type="number" value="0.5" min="0.01" step="0.1"></div>
+<div class="field"><label>Nilai massa akhir (kg)</label><input id="massEnd" type="number" value="3" min="0.01" step="0.1"></div>
+<div class="field"><label>Jumlah titik pengujian</label><input id="massN" type="number" value="6" min="2" step="1"></div>
+</div>
+<div class="actions"><button onclick="massSweep()">Jalankan Eksplorasi Massa</button></div>
+<div class="tablewrap"><table id="massTable"><thead><tr><th>Massa (kg)</th><th>ω₁ (rad/s)</th><th>ω₂ (rad/s)</th><th>T₁ (s)</th><th>T₂ (s)</th></tr></thead><tbody></tbody></table></div>
+<p id="massInsight" class="note">Hasil eksplorasi akan ditampilkan setelah tombol dijalankan.</p>
+</div>
+<div id="formula" class="hidden"><h2>Model Matematis dan Rumus Perhitungan</h2>
+<h3>1. Persamaan gerak sistem</h3><p>Dengan hukum II Newton dan gaya pegas, model dua massa dinyatakan:</p><p><b>Massa pertama:</b> m₁u₁″ = −(k₁+k₂)u₁ + k₂u₂ + F₁ cos(Ωt)</p><p><b>Massa kedua:</b> m₂u₂″ = k₂u₁ − k₂u₂ + F₂ cos(Ωt)</p>
+<h3>2. Bentuk sistem persamaan diferensial</h3><p>u₁″ = [−(k₁+k₂)u₁ + k₂u₂ + F₁ cos(Ωt)] / m₁</p><p>u₂″ = [k₂u₁ − k₂u₂ + F₂ cos(Ωt)] / m₂</p>
+<h3>3. Variabel state</h3><p>Variabel state ditetapkan y = (u₁, u₂, v₁, v₂), dengan v₁ = u₁′ dan v₂ = u₂′. Maka:</p><p>y′ = (v₁, v₂, a₁, a₂), dengan a₁ dan a₂ diperoleh dari persamaan gerak di atas.</p>
+<h3>4. Metode Runge–Kutta orde 4 (RK4)</h3><p>Perhitungan numerik menggunakan langkah waktu h = 0,01 s. Untuk y′ = f(t,y), rumus RK4:</p><p>k₁ = f(tₙ,yₙ)</p><p>k₂ = f(tₙ + h/2, yₙ + h k₁/2)</p><p>k₃ = f(tₙ + h/2, yₙ + h k₂/2)</p><p>k₄ = f(tₙ + h, yₙ + h k₃)</p><p><b>yₙ₊₁ = yₙ + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)</b></p>
+<h3>5. Frekuensi alami sistem</h3><p>Untuk kondisi tanpa gaya luar, bentuk solusi u = Ueʳᵗ menghasilkan persamaan karakteristik. Dengan x = r²:</p><p>m₁m₂x² + Ax + k₁k₂ = 0</p><p>A = m₂(k₁+k₂) + m₁k₂</p><p>x₁,₂ = [−A ± √(A² − 4m₁m₂k₁k₂)] / (2m₁m₂)</p><p>Frekuensi alami: ω₁,₂ = √(−x₁,₂), dengan satuan rad/s.</p>
+<h3>6. Periode alami</h3><p>T = 2π/ω, dengan T dalam sekon (s).</p><p class="note">Rumus-rumus ini sesuai dengan model yang dihitung program. Perhitungan respons terhadap waktu menggunakan RK4, sedangkan frekuensi dan periode alami dihitung dari persamaan karakteristik.</p></div></section></div><div class="footer">MotionLab — visualisasi numerik sistem pegas-massa dua derajat kebebasan</div></div>
+
+<script>
+let data=[],params={},playing=true,animTime=0,last=0,speed=1,activeExample='default';
+const $ = id => document.getElementById(id);
+function val(id){return Number($(id).value)}
+function getP(){return {m1:val('m1'),m2:val('m2'),k1:val('k1'),k2:val('k2'),u10:val('u10'),u20:val('u20'),v10:val('v10'),v20:val('v20'),F1:val('F1'),F2:val('F2'),O:val('Omega'),dur:val('duration')}}
+function setP(p){Object.entries({m1:p.m1,m2:p.m2,k1:p.k1,k2:p.k2,u10:p.u10,u20:p.u20,v10:p.v10,v20:p.v20,F1:p.F1,F2:p.F2,Omega:p.O,duration:p.dur}).forEach(([k,v])=>$(k).value=v)}
+function freqs(p){
+ const A=p.m2*(p.k1+p.k2)+p.m1*p.k2;
+ const D=A*A-4*p.m1*p.m2*p.k1*p.k2;
+ const x1=(-A+Math.sqrt(Math.max(0,D)))/(2*p.m1*p.m2);
+ const x2=(-A-Math.sqrt(Math.max(0,D)))/(2*p.m1*p.m2);
+ return [Math.sqrt(Math.max(0,-x1)),Math.sqrt(Math.max(0,-x2))];
+}
+function f(t,y,p){return [y[2],y[3],(-(p.k1+p.k2)*y[0]+p.k2*y[1]+p.F1*Math.cos(p.O*t))/p.m1,(p.k2*y[0]-p.k2*y[1]+p.F2*Math.cos(p.O*t))/p.m2]}
+function add(y,k,s){return y.map((v,i)=>v+s*k[i])}
+function rk4(t,y,h,p){
+ const a=f(t,y,p),b=f(t+h/2,add(y,a,h/2),p),c=f(t+h/2,add(y,b,h/2),p),d=f(t+h,add(y,c,h),p);
+ return y.map((v,i)=>v+h*(a[i]+2*b[i]+2*c[i]+d[i])/6);
+}
+function stateAt(t){
+ if(!data.length)return [0,0,0,0];
+ const step=.1,idx=Math.max(0,Math.min(data.length-1,Math.floor(t/step)));
+ const a=data[idx],b=data[Math.min(idx+1,data.length-1)];
+ const q=b.t===a.t?0:(t-a.t)/(b.t-a.t);
+ return a.y.map((v,i)=>v+(b.y[i]-v)*q);
+}
+function calculate(){
+ params=getP();
+ if(params.m1<=0||params.m2<=0||params.k1<=0||params.k2<=0||params.dur<=0){
+   alert('Massa, konstanta pegas, dan durasi harus positif.');return;
+ }
+ const [w1,w2]=freqs(params);
+ $('w1').textContent=w1.toFixed(4);$('w2').textContent=w2.toFixed(4);
+ $('T1').textContent=w1?(2*Math.PI/w1).toFixed(4):'—';
+ $('T2').textContent=w2?(2*Math.PI/w2).toFixed(4):'—';
+ const h=.01,n=Math.ceil(params.dur/h),y0=[params.u10,params.u20,params.v10,params.v20];
+ let y=[...y0];data=[];
+ for(let i=0;i<=n;i++){
+   const t=Math.min(i*h,params.dur);
+   if(i%10===0||i===n)data.push({t,y:[...y]});
+   if(i<n)y=rk4(t,y,h,params);
+ }
+ renderTable();animTime=0;playing=true;
+ $('animBtn').textContent='Jeda';
+ updateInterpretation();drawAll();
+}
+function renderTable(){
+ $('dataTable').querySelector('tbody').innerHTML=data.map(r=>`<tr><td>${r.t.toFixed(2)}</td><td>${r.y[0].toFixed(5)}</td><td>${r.y[1].toFixed(5)}</td><td>${r.y[2].toFixed(5)}</td><td>${r.y[3].toFixed(5)}</td></tr>`).join('');
+}
+function updateInterpretation(){
+ const [w1,w2]=freqs(params);
+ let text=`Untuk parameter saat ini, frekuensi alami pertama ω₁ = ${w1.toFixed(4)} rad/s dan kedua ω₂ = ${w2.toFixed(4)} rad/s. `;
+ if(activeExample==='mode1')text+='Contoh ragam 1 murni: u₁(0)=1 dan u₂(0)=2. Kedua massa bergerak sefase; simpangan massa kedua dua kali massa pertama.';
+ else if(activeExample==='mode2')text+='Contoh ragam 2 murni: u₁(0)=−2 dan u₂(0)=1. Kedua massa bergerak berlawanan fase; amplitudo massa pertama dua kali massa kedua.';
+ else if(activeExample==='near')text+='Gaya luar dipilih dekat frekuensi alami pertama. Amati respons paksa dan perubahan amplitudo terhadap waktu.';
+ else if(activeExample==='resonance')text+='Frekuensi gaya luar Ω disamakan dengan ω₁. Amati respons resonansi pada model tanpa redaman.';
+ else if(activeExample==='equal')text+='Kedua konstanta pegas dibuat sama. Bandingkan frekuensi dan bentuk gerak kedua massa.';
+ else if(activeExample==='top')text+='Pegas atas dibuat lebih kaku daripada pegas penghubung. Amati perubahan frekuensi alami.';
+ else if(activeExample==='middle')text+='Pegas penghubung dibuat lebih kaku. Amati bagaimana kopling kedua massa memengaruhi mode getaran.';
+ else text+='Ubah massa atau konstanta pegas, lalu tekan Hitung & Simulasikan untuk membandingkan respons.';
+ $('interpret').textContent=text;
+}
+function loadExample(name){
+ const examples={
+  mode1:{m1:1,m2:1,k1:3,k2:2,u10:1,u20:2,v10:0,v20:0,F1:0,F2:0,O:1,dur:12,note:'Ragam 1 murni: massa bergerak sefase dengan perbandingan simpangan u₂ = 2u₁.'},
+  mode2:{m1:1,m2:1,k1:3,k2:2,u10:-2,u20:1,v10:0,v20:0,F1:0,F2:0,O:1,dur:12,note:'Ragam 2 murni: massa bergerak berlawanan fase dengan u₁ = −2u₂.'},
+  equal:{m1:1,m2:1,k1:2,k2:2,u10:.1,u20:0,v10:0,v20:0,F1:0,F2:0,O:1,dur:12,note:'Dua pegas sama: k₁ = k₂ = 2 N/m.'},
+  top:{m1:1,m2:1,k1:4,k2:1,u10:.1,u20:0,v10:0,v20:0,F1:0,F2:0,O:1,dur:12,note:'Pegas atas lebih kaku: k₁ = 4 dan k₂ = 1 N/m.'},
+  middle:{m1:1,m2:1,k1:1,k2:4,u10:.1,u20:-1,v10:0,v20:0,F1:0,F2:0,O:1,dur:12,note:'Pegas tengah/penghubung lebih kaku: k₁ = 1 dan k₂ = 4 N/m.'},
+  near:{m1:1,m2:1,k1:3,k2:2,u10:0,u20:0,v10:0,v20:0,F1:.5,F2:0,O:.95,dur:20,note:'Gaya luar F₁ = 0,5 N dengan Ω = 0,95 rad/s, dekat ω₁ = 1 rad/s.'},
+  resonance:{m1:1,m2:1,k1:3,k2:2,u10:0,u20:0,v10:0,v20:0,F1:.5,F2:0,O:1,dur:20,note:'Gaya luar F₁ = 0,5 N dengan Ω = 1 rad/s, sama dengan ω₁.'}
+ };
+ const e=examples[name];setP(e);activeExample=name;$('exampleNote').textContent='Contoh aktif: '+e.note;calculate();
+}
+function canvasSetup(c){
+ const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));
+ const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ return [ctx,r.width,r.height];
+}
+function drawPlot(){
+ const [ctx,w,h]=canvasSetup($('plot'));ctx.clearRect(0,0,w,h);
+ if(!data.length)return;
+ const padL=38,padR=12,padT=22,padB=28,mid=(h+padT-padB)/2;
+ const max=Math.max(.01,...data.flatMap(r=>[Math.abs(r.y[0]),Math.abs(r.y[1])]))*1.15;
+ const xAt=t=>padL+(w-padL-padR)*(t/params.dur);
+ const yAt=u=>mid-u*((h-padT-padB)/2)/max;
+ ctx.strokeStyle='#dce4f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,mid);ctx.lineTo(w-padR,mid);ctx.stroke();
+ ctx.fillStyle='#64748b';ctx.font='11px Arial';ctx.fillText('0',padL-14,mid+4);ctx.fillText('t (s)',w-34,h-7);
+ for(let j=0;j<2;j++){
+  ctx.strokeStyle=j?'#12a89a':'#5b61e6';ctx.lineWidth=2;ctx.beginPath();
+  data.forEach((r,i)=>{const x=xAt(r.t),y=yAt(r.y[j]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ }
+ const y=stateAt(animTime),px=xAt(animTime);
+ ctx.strokeStyle='#475569';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,padT);ctx.lineTo(px,h-padB);ctx.stroke();ctx.setLineDash([]);
+ for(let j=0;j<2;j++){ctx.fillStyle=j?'#12a89a':'#5b61e6';ctx.beginPath();ctx.arc(px,yAt(y[j]),5,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#5b61e6';ctx.fillText('u₁',padL,13);ctx.fillStyle='#12a89a';ctx.fillText('u₂',padL+28,13);
+ ctx.fillStyle='#17233b';ctx.fillText(`t = ${animTime.toFixed(2)} s`,Math.max(padL,Math.min(w-75,px-25)),h-7);
+}
+function drawMotion(){
+ const [ctx,w,h]=canvasSetup($('motion'));ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.2,24);ctx.lineTo(w*.8,24);ctx.stroke();
+ const y=stateAt(animTime);
+ const base1=115,base2=220,scale=Math.min(95,h*.28);
+ const y1=base1+y[0]*scale,y2=base2+y[1]*scale;
+ spring(ctx,w*.5,28,y1-22);mass(ctx,w*.5,y1,46,'#5b61e6','m₁');
+ spring(ctx,w*.5,y1+23,y2-23);mass(ctx,w*.5,y2,46,'#12a89a','m₂');
+ ctx.fillStyle='#64748b';ctx.font='12px Arial';ctx.fillText(`t = ${animTime.toFixed(2)} s`,12,h-12);
+ ctx.fillText(`u₁ = ${y[0].toFixed(3)} m`,w*.62,base1);ctx.fillText(`u₂ = ${y[1].toFixed(3)} m`,w*.62,base2);
+}
+function spring(ctx,x,y1,y2){
+ ctx.strokeStyle='#64748b';ctx.lineWidth=2;const start=y1,end=y2,n=12,dx=13;
+ ctx.beginPath();ctx.moveTo(x,start);
+ for(let i=1;i<n;i++)ctx.lineTo(x+(i%2?dx:-dx),start+(end-start)*i/n);
+ ctx.lineTo(x,end);ctx.stroke();
+}
+function mass(ctx,x,y,size,color,label){
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x-size/2,y-size/2,size,size,8);ctx.fill();
+ ctx.fillStyle='white';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y);ctx.textAlign='left';
+}
+function drawAll(){drawMotion();drawPlot();$('timeReadout').textContent=`t = ${animTime.toFixed(2)} s`;}
+function toggleAnim(){playing=!playing;$('animBtn').textContent=playing?'Jeda':'Lanjut'}
+function restartAnim(){animTime=0;playing=true;$('animBtn').textContent='Jeda';drawAll()}
+function frame(ts){
+ if(!last)last=ts;const dt=(ts-last)/1000;last=ts;
+ if(playing&&data.length){animTime+=dt*speed;if(animTime>=params.dur){animTime=0}}
+ drawAll();requestAnimationFrame(frame);
+}
+function showTab(id,btn){
+ ['table','sweep','massSweep','formula'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+}
+function sweep(){
+ const start=val('sStart'),end=val('sEnd'),N=Math.max(2,Math.floor(val('sN'))),p=getP(),tb=$('sweepTable').querySelector('tbody');tb.innerHTML='';
+ for(let i=0;i<N;i++){p.k2=start+(end-start)*i/(N-1);const [w1,w2]=freqs(p);const tr=document.createElement('tr');
+  [p.k2.toFixed(3),w1.toFixed(4),w2.toFixed(4),w1?(2*Math.PI/w1).toFixed(4):'—',w2?(2*Math.PI/w2).toFixed(4):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)}
+}
+function massSweep(){
+ const start=val('massStart'),end=val('massEnd'),N=Math.floor(val('massN')),choice=$('massChoice').value;
+ if(start<=0||end<=0||N<2||N>200){alert('Massa awal dan akhir harus positif; jumlah titik 2–200.');return}
+ const base=getP(),tb=$('massTable').querySelector('tbody');tb.innerHTML='';
+ for(let i=0;i<N;i++){
+  const m=start+(end-start)*i/(N-1),p={...base};p[choice]=m;const [w1,w2]=freqs(p);
+  const tr=document.createElement('tr');
+  [m.toFixed(3),w1.toFixed(4),w2.toFixed(4),(2*Math.PI/w1).toFixed(4),(2*Math.PI/w2).toFixed(4)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr);
+ }
+ $('massInsight').textContent=`${choice==='m1'?'m₁':'m₂'} divariasikan dari ${start} kg sampai ${end} kg. Parameter lain tetap. Perhatikan bahwa perubahan massa mengubah frekuensi alami dan periode kedua mode getaran.`;
+}
+function downloadCSV(){
+ if(!data.length)return;
+ const csv='t,u1,u2,v1,v2\n'+data.map(r=>[r.t,...r.y].join(',')).join('\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='data-simulasi-pegas.csv';a.click();URL.revokeObjectURL(url);
+}
+function defaults(){
+ setP({m1:1,m2:1,k1:3,k2:2,u10:.1,u20:0,v10:0,v20:0,F1:0,F2:0,O:1,dur:12});
+ activeExample='default';$('exampleNote').textContent='Contoh aktif: parameter awal laporan.';calculate();
+}
+$('speed').addEventListener('change',e=>speed=Number(e.target.value));
+calculate();requestAnimationFrame(frame);window.addEventListener('resize',drawAll);
+</script>
+</body></html>
